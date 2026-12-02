@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pipoca Certa</title>
+<meta name="apple-mobile-web-app-title" content="Pipoca Certa">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#4a0e1f;--panel:#611629;--ink:#fff3e6;--mute:#d9b9b0;--gold:#f2b84b;--line:#86384a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px max(32px,env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+h1{font-size:2.1rem;line-height:1.05;margin:8px 0 18px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:28px 0 10px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.25rem;color:var(--gold)}
+.brand img{border-radius:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;border-radius:999px;border:1.5px solid var(--gold);background:none;color:var(--gold);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+.tabs button.on{background:var(--gold);color:var(--bg)}
+textarea{width:100%;min-height:92px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:12px;font:inherit;resize:vertical}
+textarea::placeholder{color:var(--mute)}
+.go{width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:var(--gold);color:var(--bg);font:800 1.05rem inherit;font-family:inherit;cursor:pointer}
+.go:disabled{opacity:.6}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card b{font-size:1.15rem}
+.why{color:var(--mute);font-size:.95rem;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sm{padding:8px 14px;border-radius:999px;border:1.5px solid var(--gold);background:none;color:var(--gold);font:700 .9rem inherit;font-family:inherit;cursor:pointer}
+.st{font-size:1.7rem;background:none;border:0;color:var(--gold);cursor:pointer;padding:0 2px}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.x{background:none;border:0;color:var(--mute);font-size:1.2rem;cursor:pointer}
+.empty{color:var(--mute)}
+.err{color:#ffb4a8}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><img src="icon.svg" alt="" width="56" height="56"><span>Pipoca Certa</span></header>
+<h1>O que vamos ver hoje?</h1>
+<div class="tabs">
+  <button id="tf" class="on" onclick="setTipo('f')">Filme</button>
+  <button id="ts" onclick="setTipo('s')">Série</button>
+</div>
+<textarea id="q" placeholder="Ex.: algo leve e engraçado, para rir com a família"></textarea>
+<button id="go" class="go" onclick="indicar()">Indicar</button>
+<div id="res" aria-live="polite"></div>
+<h2>Meu histórico</h2>
+<div id="hist"></div>
+</main>
+<script>
+let S={tipo:"f",seen:{}};
+try{const d=localStorage.getItem("sessao-ia");if(d)S=JSON.parse(d)}catch(e){}
+const save=()=>{try{localStorage.setItem("sessao-ia",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function setTipo(t){S.tipo=t;save();$("tf").classList.toggle("on",t=="f");$("ts").classList.toggle("on",t=="s");$("res").replaceChildren();}
+
+async function indicar(){
+  const btn=$("go"),res=$("res");
+  btn.disabled=true;btn.textContent="Pensando...";
+  res.replaceChildren();
+  try{
+    const r=await fetch("/.netlify/functions/indicar",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({tipo:S.tipo,descricao:$("q").value,historico:Object.entries(S.seen).map(([titulo,nota])=>({titulo,nota}))})});
+    const d=await r.json();
+    if(!r.ok||!d.itens)throw new Error(d.erro||"Algo deu errado. Tente de novo.");
+    d.itens.forEach(it=>res.append(card(it)));
+  }catch(e){res.append(el("p","err",e.message))}
+  btn.disabled=false;btn.textContent="Indicar";
+}
+
+function card(it){
+  const c=el("div","card"),row=el("div","row");
+  c.append(el("b",null,it.titulo+(it.ano?" ("+it.ano+")":"")),el("div","why",it.motivo||""),row);
+  const b=el("button","sm","Já vi");
+  b.onclick=()=>{row.replaceChildren();for(let i=1;i<=5;i++){const s=el("button","st","★");s.setAttribute("aria-label","Nota "+i);s.onclick=()=>{S.seen[it.titulo]=i;save();renderHist();c.remove()};row.append(s)}};
+  row.append(b);
+  return c;
+}
+
+function renderHist(){
+  const h=$("hist"),e=Object.entries(S.seen);
+  h.replaceChildren();
+  if(!e.length){h.append(el("p","empty","Avalie o que você já viu e as indicações passam a seguir o seu gosto."));return}
+  e.forEach(([t,nt])=>{
+    const r=el("div","hist"),s=el("span",null,t);
+    s.append(el("br"),el("small","empty","★".repeat(nt)+"☆".repeat(5-nt)));
+    const x=el("button","x","×");x.setAttribute("aria-label","Remover "+t);
+    x.onclick=()=>{delete S.seen[t];save();renderHist()};
+    r.append(s,x);h.append(r);
+  });
+}
+setTipo(S.tipo);renderHist();
+</script>
+</body>
+</html>
