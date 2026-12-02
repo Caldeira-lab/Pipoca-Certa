@@ -66,7 +66,7 @@ async function indicar(){
   btn.disabled=true;btn.textContent="Pensando...";
   res.replaceChildren();
   try{
-    const r=await fetch("/.netlify/functions/indicar",{method:"POST",headers:{"Content-Type":"application/json"},
+    const r=await fetch("/api/indicar",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({tipo:S.tipo,descricao:$("q").value,historico:Object.entries(S.seen).map(([titulo,nota])=>({titulo,nota}))})});
     const d=await r.json();
     if(!r.ok||!d.itens)throw new Error(d.erro||"Algo deu errado. Tente de novo.");
