@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#4a0e1f"/>
+<g fill="#fff3e6">
+<circle cx="168" cy="232" r="46"/><circle cx="232" cy="188" r="56"/><circle cx="304" cy="192" r="52"/><circle cx="356" cy="236" r="42"/><circle cx="262" cy="236" r="48"/>
+</g>
+<g fill="#f2b84b" opacity=".55"><circle cx="212" cy="172" r="12"/><circle cx="322" cy="176" r="10"/><circle cx="150" cy="224" r="9"/><circle cx="276" cy="226" r="11"/></g>
+<clipPath id="b"><path d="M130 252H382L348 456H164Z"/></clipPath>
+<g clip-path="url(#b)">
+<rect x="120" y="240" width="280" height="230" fill="#fff3e6"/>
+<g fill="#c0314f"><rect x="130" y="240" width="42" height="230"/><rect x="214" y="240" width="42" height="230"/><rect x="298" y="240" width="42" height="230"/><rect x="368" y="240" width="42" height="230"/></g>
+</g>
+<path d="M120 244H392V262H120Z" fill="#f2b84b"/>
+<polygon points="256,292 270.1,330.6 311.2,332.1 278.8,357.4 290.1,396.9 256,374 221.9,396.9 233.2,357.4 200.8,332.1 241.9,330.6" fill="#f2b84b" stroke="#4a0e1f" stroke-width="8" stroke-linejoin="round"/>
+</svg>
